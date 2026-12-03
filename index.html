@@ -347,60 +347,28 @@
         }
 
         async function sendCheckIn(qrData) {
-            badge.innerText = "Проверка...";
+            badge.innerText = "Отправка...";
             badge.style.background = "rgba(36, 129, 204, 0.12)";
             badge.style.color = "var(--btn)";
-            mainTitle.innerText = "Сверяем данные";
-            subTitle.innerText = "Пожалуйста, подождите пару секунд...";
+            mainTitle.innerText = "Передаем данные в бота";
+            subTitle.innerText = "Окно сейчас закроется...";
 
-            try {
-                const response = await fetch('https://ВАШ_ДОМЕН/api/checkin', {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({
-                        qr_token: qrData,
-                        initData: tg.initData
-                    })
-                });
-
-                const result = await response.json();
-                card.className = 'scanner-card'; // Сброс классов
-
-                if (response.ok) {
-                    const isLate = result.status === 'late';
-                    
-                    // Виброотклик успеха или предупреждения
-                    if (tg.HapticFeedback) {
-                        tg.HapticFeedback.notificationOccurred(isLate ? 'warning' : 'success');
-                    }
-
-                    card.classList.add(isLate ? 'state-late' : 'state-success');
-                    centerIcon.innerHTML = isLate ? icons.late : icons.success;
-
-                    badge.innerText = isLate ? "Опоздание" : "Вовремя";
-                    badge.style.background = isLate ? "rgba(245, 158, 11, 0.15)" : "rgba(16, 185, 129, 0.15)";
-                    badge.style.color = isLate ? "var(--warning)" : "var(--success)";
-
-                    mainTitle.innerText = isLate ? "Вы пришли с опозданием" : "Добро пожаловать!";
-                    subTitle.innerText = result.message;
-
-                    // Заполняем блок деталей
-                    resultDetails.style.display = 'block';
-                    document.getElementById('resTime').innerText = result.time;
-                    document.getElementById('resStatus').innerText = isLate ? "Зафиксировано опоздание" : "Без нарушений";
-                    document.getElementById('resStatus').style.color = isLate ? "var(--warning)" : "var(--success)";
-
-                    // Меняем кнопку на "Закрыть"
-                    btnText.innerText = "Готово (закрыть)";
-                    scanBtn.onclick = () => tg.close();
-
-                } else {
-                    showError(result.detail || "Недействительный QR-код");
-                }
-            } catch (error) {
-                showError("Нет связи с сервером. Проверьте интернет.");
-            }
+            const now = new Date();
+            const payload = {
+                action: "checkin",
+                qr_token: qrData,
+                client_time: now.toLocaleTimeString('ru-RU'),
+                user_id: tg.initDataUnsafe?.user?id || null,
+                username: tg.initDataUnsafe?.user?ussername || null
+        };
+        
+        if (tg.HapticFeedback) {
+            tg.hapticFeedback.notificationOccurred('success');
         }
+           //Отправка данных боту и автоматически закрываем Mini App
+            tg.sendData(JSON.stringify(payload));
+        }
+            
 
         function showError(msg) {
             if (tg.HapticFeedback) tg.HapticFeedback.notificationOccurred('error');
