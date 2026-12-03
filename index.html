@@ -358,12 +358,12 @@
                 action: "checkin",
                 qr_token: qrData,
                 client_time: now.toLocaleTimeString('ru-RU'),
-                user_id: tg.initDataUnsafe?.user?id || null,
-                username: tg.initDataUnsafe?.user?ussername || null
+                user_id: tg.initDataUnsafe?.user?.id || null,
+                username: tg.initDataUnsafe?.user?.username || null
         };
         
         if (tg.HapticFeedback) {
-            tg.hapticFeedback.notificationOccurred('success');
+            tg.HapticFeedback.notificationOccurred('success');
         }
            //Отправка данных боту и автоматически закрываем Mini App
             tg.sendData(JSON.stringify(payload));
